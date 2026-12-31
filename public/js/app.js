@@ -37,8 +37,64 @@
     marineData: null,
     weatherData: null,
     alertsData: null,
+    liveWarningsData: null,
     forecastData: null
   };
+
+  function escapeHtml(value) {
+    return String(value ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function formatTimestamp(isoString) {
+    if (!isoString) return global.ATOZ_I18N.t('status.sampleDataset');
+    const date = new Date(isoString);
+    if (Number.isNaN(date.getTime())) return String(isoString);
+    try {
+      return date.toLocaleString('en-LK', {
+        timeZone: 'Asia/Colombo',
+        year: 'numeric',
+        month: 'short',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit'
+      }) + ' IST';
+    } catch (_) {
+      return date.toISOString();
+    }
+  }
+
+  function getStatusBadgeHtml(type) {
+    const i18n = global.ATOZ_I18N;
+    if (type === 'live') {
+      return `<span class="status-badge status-badge--live">${i18n.t('status.live')}</span>`;
+    }
+    if (type === 'official') {
+      return `<span class="status-badge status-badge--official">${i18n.t('status.official')}</span>`;
+    }
+    if (type === 'unavailable') {
+      return `<span class="status-badge status-badge--unavailable">${i18n.t('status.unavailable')}</span>`;
+    }
+    return `<span class="status-badge status-badge--demo">${i18n.t('status.demo')}</span>`;
+  }
+
+  function renderMetaBlock(sourceName, sourceUrl, lastUpdatedText) {
+    const i18n = global.ATOZ_I18N;
+    const safeName = escapeHtml(sourceName);
+    const sourceMarkup = sourceUrl
+      ? `<a href="${escapeHtml(sourceUrl)}" target="_blank" rel="noopener noreferrer" class="meta-source-link">${safeName}</a>`
+      : `<span>${safeName}</span>`;
+    return `
+      <div class="data-meta-rows">
+        <div><strong>${i18n.t('status.sourceLabel')}</strong> ${sourceMarkup}</div>
+        <div><strong>${i18n.t('status.lastUpdatedLabel')}</strong> ${escapeHtml(lastUpdatedText)}</div>
+      </div>
+    `;
+  }
 
   // ==================== SVG Icon Helpers ====================
   const ICONS = {
@@ -120,28 +176,42 @@
   // ==================== Renderers ====================
   function renderHomeBriefing() {
     const grid = document.getElementById('home-briefing-grid');
-    if (!grid || !state.zonesData || !state.marineData || !state.alertsData) return;
+    if (!grid || !state.zonesData || !state.marineData) return;
 
     const i18n = global.ATOZ_I18N;
     const zones = state.zonesData.zones || [];
     const activeZone = zones.find((z) => z.id === state.selectedHarborId) || zones[0];
     const summary = state.marineData.summary;
     const highCount = zones.filter((z) => z.potential === 'high').length;
+    const sampleDate = i18n.t('status.sampleDataset');
 
     const locationDisplay = state.userCoords
       ? `${state.userCoords.lat.toFixed(3)}, ${state.userCoords.lng.toFixed(3)}`
       : `${i18n.pick(activeZone.harbor)}`;
+
+    const live = state.liveWarningsData;
+    const isLiveWarnings = Boolean(live && live.status === 'LIVE_OFFICIAL_DATA');
+    const liveCount = live && typeof live.count === 'number' ? live.count : 0;
+
+    const safetyValue = isLiveWarnings
+      ? (liveCount > 0
+        ? `${liveCount} Active Warning${liveCount > 1 ? 's' : ''}`
+        : i18n.t('alerts.noActiveLive'))
+      : i18n.t('alerts.unavailableMsg');
 
     const cards = [
       {
         tone: 'navy',
         icon: '📍',
         q: i18n.t('home.q1Title'),
-        badge: 'DEMO',
+        statusType: 'demo',
         value: locationDisplay,
         desc: state.userCoords
           ? `GPS • ${i18n.pick(activeZone.name)}`
           : `${activeZone.harborLat.toFixed(2)}, ${activeZone.harborLng.toFixed(2)} • ~${activeZone.distanceNm} nm`,
+        sourceName: state.userCoords ? 'Device GPS + Demo Harbor' : sampleDate,
+        sourceUrl: null,
+        lastUpdated: sampleDate,
         linkText: i18n.t('home.openMap'),
         route: 'fishing-map'
       },
@@ -149,9 +219,12 @@
         tone: 'green',
         icon: '🐟',
         q: i18n.t('home.q2Title'),
-        badge: 'DEMO DATA',
+        statusType: 'demo',
         value: `${zones.length} Zones • ${highCount} High`,
         desc: 'Demo Fishing Zone – Not Live Data',
+        sourceName: sampleDate,
+        sourceUrl: null,
+        lastUpdated: sampleDate,
         linkText: i18n.t('home.openMap'),
         route: 'fishing-map'
       },
@@ -159,19 +232,25 @@
         tone: 'teal',
         icon: '🌊',
         q: i18n.t('home.q3Title'),
-        badge: 'DEMO DATA',
+        statusType: 'demo',
         value: `${i18n.pick(summary.seaCondition.label)} • ${summary.waveHeight.value}`,
         desc: `🌬️ ${summary.windSpeed.value} (${summary.windSpeed.direction}) • 🌡️ ${summary.seaTemperature.value}`,
+        sourceName: sampleDate,
+        sourceUrl: null,
+        lastUpdated: sampleDate,
         linkText: i18n.t('home.openSea'),
         route: 'sea-conditions'
       },
       {
-        tone: 'safe',
+        tone: isLiveWarnings ? 'safe' : 'unavailable',
         icon: '⚠️',
         q: i18n.t('home.q5Title'),
-        badge: state.alertsData.badge,
-        value: i18n.pick(state.alertsData.activeStatus.headline),
-        desc: 'Demo Alert only',
+        statusType: isLiveWarnings ? 'live' : 'unavailable',
+        value: safetyValue,
+        desc: isLiveWarnings && live.warnings[0] ? escapeHtml(live.warnings[0].title) : '',
+        sourceName: 'Department of Meteorology, Sri Lanka',
+        sourceUrl: 'https://meteo.gov.lk/warnings',
+        lastUpdated: live ? formatTimestamp(live.lastUpdated) : formatTimestamp(new Date().toISOString()),
         linkText: i18n.t('home.openAlerts'),
         route: 'safety-alerts'
       }
@@ -183,11 +262,12 @@
           <div>
             <div class="briefing-card__top">
               <span class="briefing-card__icon" aria-hidden="true">${card.icon}</span>
-              <span class="demo-pill demo-pill--sm">${card.badge}</span>
+              ${getStatusBadgeHtml(card.statusType)}
             </div>
             <div class="briefing-q">${card.q}</div>
             <div class="briefing-val">${card.value}</div>
-            <p class="briefing-desc">${card.desc}</p>
+            ${card.desc ? `<p class="briefing-desc">${card.desc}</p>` : ''}
+            ${renderMetaBlock(card.sourceName, card.sourceUrl, card.lastUpdated)}
           </div>
           <a href="${PAGE_TO_ROUTE[card.route]}" class="briefing-link" data-route="${card.route}">${card.linkText}</a>
         </article>
@@ -197,19 +277,24 @@
 
   function renderMapMarineOverview() {
     const container = document.getElementById('map-marine-overview');
-    if (!container || !state.marineData || !state.alertsData || !state.forecastData) return;
+    if (!container || !state.marineData || !state.forecastData) return;
 
     const i18n = global.ATOZ_I18N;
     const s = state.marineData.summary;
     const topFish = (state.forecastData.species || []).filter((sp) => sp.potential === 'high').length;
+    const live = state.liveWarningsData;
+    const isLive = Boolean(live && live.status === 'LIVE_OFFICIAL_DATA');
+    const safetyHeadline = isLive
+      ? (live.count > 0 ? `${live.count} Active` : 'No Active Warning')
+      : i18n.t('status.unavailable');
 
     const cards = [
-      { emoji: '🌊', label: i18n.t('map.cardSeaCondition'), value: i18n.pick(s.seaCondition.label), sub: 'DEMO DATA' },
-      { emoji: '🌬️', label: i18n.t('map.cardWind'), value: `${s.windSpeed.value}`, sub: `${s.windSpeed.direction} • DEMO DATA` },
-      { emoji: '🌡️', label: i18n.t('map.cardSeaTemp'), value: s.seaTemperature.value, sub: 'DEMO DATA' },
-      { emoji: '🌊', label: i18n.t('map.cardWaveHeight'), value: s.waveHeight.value, sub: 'DEMO DATA' },
-      { emoji: '⚠️', label: i18n.t('map.cardSafety'), value: i18n.pick(state.alertsData.activeStatus.headline), sub: state.alertsData.badge },
-      { emoji: '🐟', label: i18n.t('map.cardFishPotential'), value: `${topFish} High Species`, sub: 'Demo Forecast' }
+      { emoji: '🌊', label: i18n.t('map.cardSeaCondition'), value: i18n.pick(s.seaCondition.label), sub: i18n.t('status.demo') },
+      { emoji: '🌬️', label: i18n.t('map.cardWind'), value: `${s.windSpeed.value}`, sub: `${s.windSpeed.direction} • ${i18n.t('status.demo')}` },
+      { emoji: '🌡️', label: i18n.t('map.cardSeaTemp'), value: s.seaTemperature.value, sub: i18n.t('status.demo') },
+      { emoji: '🌊', label: i18n.t('map.cardWaveHeight'), value: s.waveHeight.value, sub: i18n.t('status.demo') },
+      { emoji: '⚠️', label: i18n.t('map.cardSafety'), value: safetyHeadline, sub: isLive ? i18n.t('status.live') : 'Department of Meteorology' },
+      { emoji: '🐟', label: i18n.t('map.cardFishPotential'), value: `${topFish} High Species`, sub: i18n.t('status.demo') }
     ];
 
     container.innerHTML = cards
@@ -226,13 +311,42 @@
       .join('');
   }
 
+  function renderOfficialAdvisorySlots() {
+    const i18n = global.ATOZ_I18N;
+    const html = `
+      <div class="official-source-card">
+        <div class="official-source-card__head">
+          ${getStatusBadgeHtml('official')}
+          <span class="official-source-tag">DFAR &amp; NARA</span>
+        </div>
+        <h3>${i18n.t('advisory.title')}</h3>
+        <p>${i18n.t('advisory.desc')}</p>
+        <div class="official-source-actions">
+          <a href="https://www.fisheries.gov.lk/" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">
+            ${i18n.t('advisory.dfarBtn')} ↗
+          </a>
+          <a href="https://www.nara.ac.lk/" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">
+            ${i18n.t('advisory.naraBtn')} ↗
+          </a>
+        </div>
+      </div>
+    `;
+
+    ['map-official-advisory', 'forecast-official-advisory'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) el.innerHTML = html;
+    });
+  }
+
   function renderSeaConditions() {
     const cardsEl = document.getElementById('sea-conditions-cards');
     const stationsEl = document.getElementById('sea-stations-grid');
+    const officialEl = document.getElementById('sea-official-sources');
     if (!cardsEl || !stationsEl || !state.marineData) return;
 
     const i18n = global.ATOZ_I18N;
     const s = state.marineData.summary;
+    const sampleDate = i18n.t('status.sampleDataset');
 
     const metrics = [
       { icon: ICONS.wave, label: i18n.t('sea.waveHeight'), value: s.waveHeight.value, detail: i18n.pick(s.waveHeight.detail) },
@@ -247,14 +361,47 @@
         <article class="metric-card">
           <div class="metric-card__icon" aria-hidden="true">${m.icon}</div>
           <div>
-            <span class="demo-pill demo-pill--sm">DEMO DATA</span>
+            ${getStatusBadgeHtml('demo')}
             <div class="metric-card__label">${m.label}</div>
             <div class="metric-card__value">${m.value}</div>
             <div class="metric-card__detail">${m.detail}</div>
+            ${renderMetaBlock(sampleDate, null, sampleDate)}
           </div>
         </article>
       `)
       .join('');
+
+    if (officialEl) {
+      officialEl.innerHTML = `
+        <article class="official-source-card">
+          <div class="official-source-card__head">
+            ${getStatusBadgeHtml('official')}
+            <span class="official-source-tag">Department of Meteorology, Sri Lanka</span>
+          </div>
+          <h3>${i18n.t('sea.officialForecastTitle')}</h3>
+          <p>${i18n.t('sea.officialForecastDesc')}</p>
+          <div class="official-source-actions">
+            <a href="https://meteo.gov.lk/marine" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">
+              ${i18n.t('sea.officialForecastBtn')} ↗
+            </a>
+          </div>
+        </article>
+
+        <article class="official-source-card">
+          <div class="official-source-card__head">
+            ${getStatusBadgeHtml('official')}
+            <span class="official-source-tag">NARA / Lanka Marine</span>
+          </div>
+          <h3>${i18n.t('sea.officialOceanTitle')}</h3>
+          <p>${i18n.t('sea.officialOceanDesc')}</p>
+          <div class="official-source-actions">
+            <a href="https://sofdc.aquadata.nara.ac.lk/" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">
+              ${i18n.t('sea.officialOceanBtn')} ↗
+            </a>
+          </div>
+        </article>
+      `;
+    }
 
     stationsEl.innerHTML = (state.marineData.stations || [])
       .map((st) => `
@@ -314,25 +461,82 @@
 
   function renderAlerts() {
     const statusEl = document.getElementById('alerts-active-status');
+    const bannerBadge = document.getElementById('alerts-banner-status');
     const examplesEl = document.getElementById('alerts-examples-grid');
     const checklistEl = document.getElementById('safety-checklist-items');
     if (!statusEl || !examplesEl || !checklistEl || !state.alertsData) return;
 
     const i18n = global.ATOZ_I18N;
-    const active = state.alertsData.activeStatus;
+    const live = state.liveWarningsData;
+    const isLive = Boolean(live && live.status === 'LIVE_OFFICIAL_DATA');
+    const sourceUrl = (live && live.source && live.source.url) || 'https://meteo.gov.lk/warnings';
+    const sourceName = (live && live.source && live.source.name) || 'Department of Meteorology, Sri Lanka';
+    const updatedStr = live ? formatTimestamp(live.lastUpdated) : formatTimestamp(new Date().toISOString());
 
-    statusEl.innerHTML = `
-      <div class="alert-status-box__head">
-        <span class="demo-pill demo-pill--sm">${state.alertsData.badge}</span>
-        <h2>${i18n.pick(active.headline)}</h2>
-      </div>
-      <p>${i18n.pick(active.description)}</p>
-    `;
+    if (bannerBadge) {
+      bannerBadge.className = `status-badge ${isLive ? 'status-badge--live' : 'status-badge--unavailable'}`;
+      bannerBadge.textContent = isLive ? i18n.t('status.live') : i18n.t('status.unavailable');
+    }
+
+    if (isLive) {
+      const warnings = live.warnings || [];
+      if (warnings.length === 0) {
+        statusEl.innerHTML = `
+          <div class="alert-live-card alert-live-card--clear">
+            <div class="alert-status-box__head">
+              ${getStatusBadgeHtml('live')}
+              <h2>${i18n.t('alerts.noActiveLive')}</h2>
+            </div>
+            ${renderMetaBlock(sourceName, sourceUrl, updatedStr)}
+          </div>
+        `;
+      } else {
+        statusEl.innerHTML = `
+          <div class="live-warnings-list">
+            ${warnings.map((w) => `
+              <article class="live-warning-card">
+                <div class="live-warning-card__top">
+                  ${getStatusBadgeHtml('live')}
+                  <span class="live-level-pill">${escapeHtml(w.warningLabel || w.level)}</span>
+                </div>
+                <h2 class="live-warning-card__title">${escapeHtml(w.title)}</h2>
+                <p class="live-warning-card__desc">${escapeHtml(w.description)}</p>
+                <div class="live-warning-details">
+                  <div><strong>${i18n.t('alerts.levelLabel')}</strong> ${escapeHtml(w.level)}</div>
+                  ${w.issuedTime ? `<div><strong>${i18n.t('alerts.issuedLabel')}</strong> ${escapeHtml(formatTimestamp(w.issuedTime))}</div>` : ''}
+                  ${w.validFrom ? `<div><strong>${i18n.t('alerts.validFromLabel')}</strong> ${escapeHtml(formatTimestamp(w.validFrom))}</div>` : ''}
+                  ${w.validUntil ? `<div><strong>${i18n.t('alerts.validUntilLabel')}</strong> ${escapeHtml(formatTimestamp(w.validUntil))}</div>` : ''}
+                  ${w.affectedAreas && w.affectedAreas.length ? `<div><strong>${i18n.t('alerts.areasLabel')}</strong> ${escapeHtml(w.affectedAreas.join(', '))}</div>` : ''}
+                  ${w.marineInfo ? `<div><strong>${i18n.t('alerts.marineLabel')}</strong> ${escapeHtml(w.marineInfo)}</div>` : ''}
+                  ${w.recommendedAction ? `<div><strong>${i18n.t('alerts.actionLabel')}</strong> ${escapeHtml(w.recommendedAction)}</div>` : ''}
+                </div>
+                ${renderMetaBlock(sourceName, sourceUrl, updatedStr)}
+              </article>
+            `).join('')}
+          </div>
+        `;
+      }
+    } else {
+      statusEl.innerHTML = `
+        <div class="alert-unavailable-card">
+          <div class="alert-status-box__head">
+            ${getStatusBadgeHtml('unavailable')}
+            <h2>${i18n.t('alerts.unavailableMsg')}</h2>
+          </div>
+          ${renderMetaBlock(sourceName, sourceUrl, updatedStr)}
+          <div class="alert-unavailable-actions">
+            <a href="https://meteo.gov.lk/warnings" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">
+              ${i18n.t('alerts.openOfficialBtn')} ↗
+            </a>
+          </div>
+        </div>
+      `;
+    }
 
     examplesEl.innerHTML = (state.alertsData.exampleWarnings || [])
       .map((w) => `
         <article class="alert-example-card alert-example-card--${w.severity}">
-          <span class="demo-pill demo-pill--sm">Example / Demo Only</span>
+          ${getStatusBadgeHtml('demo')}
           <h3>${i18n.pick(w.title)}</h3>
           <div class="alert-example-card__metric">${w.metric}</div>
           <p>${i18n.pick(w.description)}</p>
@@ -524,11 +728,19 @@
   function renderAllDynamicSections() {
     renderHomeBriefing();
     renderMapMarineOverview();
+    renderOfficialAdvisorySlots();
     renderSeaConditions();
     renderWeather();
     renderAlerts();
     renderFishForecast();
     renderInformationSources();
+  }
+
+  async function refreshLiveWarningsForLang(lang) {
+    state.liveWarningsData = await global.ATOZ_WEATHER_SERVICE.getLiveWarnings(lang);
+    renderHomeBriefing();
+    renderMapMarineOverview();
+    renderAlerts();
   }
 
   // ==================== Mobile More Drawer ====================
@@ -605,6 +817,7 @@
         const lang = btn.getAttribute('data-lang');
         global.ATOZ_I18N.setLang(lang);
         applyTranslations();
+        refreshLiveWarningsForLang(lang);
       });
     });
 
@@ -643,11 +856,13 @@
   async function init() {
     bindEvents();
 
-    const [zonesData, marineData, weatherData, alertsData, forecastData] = await Promise.all([
+    const activeLang = global.ATOZ_I18N.getLang();
+    const [zonesData, marineData, weatherData, alertsData, liveWarningsData, forecastData] = await Promise.all([
       global.ATOZ_FISHING_SERVICE.getFishingZones(),
       global.ATOZ_MARINE_SERVICE.getMarineConditions(),
       global.ATOZ_WEATHER_SERVICE.getWeatherData(),
       global.ATOZ_WEATHER_SERVICE.getAlerts(),
+      global.ATOZ_WEATHER_SERVICE.getLiveWarnings(activeLang),
       global.ATOZ_FISHING_SERVICE.getFishForecast()
     ]);
 
@@ -655,6 +870,7 @@
     state.marineData = marineData;
     state.weatherData = weatherData;
     state.alertsData = alertsData;
+    state.liveWarningsData = liveWarningsData;
     state.forecastData = forecastData;
 
     if (global.ATOZ_MAP) {

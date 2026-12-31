@@ -1,4 +1,4 @@
-const CACHE_NAME = 'atoz-fisher-v6';
+const CACHE_NAME = 'atoz-fisher-v7';
 const APP_SHELL = [
   '/',
   '/manifest.json',

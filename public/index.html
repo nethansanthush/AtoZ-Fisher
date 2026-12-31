@@ -178,6 +178,10 @@
           <div class="briefing-grid briefing-grid--4" id="home-briefing-grid">
             <!-- Populated dynamically from service layer -->
           </div>
+
+          <p class="official-disclaimer" data-i18n="common.disclaimer">
+            මෙම තොරතුරු නිල මූලාශ්‍රවලින් ලබාගන්නා දත්ත මත පදනම් වේ. මුහුදු යාමට පෙර අදාළ නිල අනතුරු ඇඟවීම් සහ නිවේදන පරීක්ෂා කරන්න.
+          </p>
         </div>
       </section>
 
@@ -385,6 +389,9 @@
         </div>
         <div id="map-marine-overview" class="map-marine-grid"></div>
 
+        <!-- Official DFAR / NARA Fishing Ground Advisory Reference -->
+        <div id="map-official-advisory" class="official-slot"></div>
+
         <!-- Sample Zone Cards List -->
         <div class="section-subhead">
           <h2 class="section-title-sm" data-i18n="map.zonesListTitle">Sample Coastal &amp; Offshore Zones</h2>
@@ -410,6 +417,9 @@
         </div>
 
         <div id="sea-conditions-cards" class="metrics-grid"></div>
+
+        <!-- Official Marine Forecast & Ocean Data Sources -->
+        <div id="sea-official-sources" class="official-sources-grid"></div>
 
         <div class="section-subhead">
           <h2 class="section-title-sm" data-i18n="sea.stationsTitle">Regional Harbor Conditions (Demo)</h2>
@@ -446,23 +456,27 @@
     <!-- ==================== 5. SAFETY ALERTS PAGE ==================== -->
     <section id="page-safety-alerts" class="page-view" data-page="safety-alerts" aria-labelledby="alerts-heading" hidden>
       <div class="container section">
-        <div class="page-banner page-banner--demo">
+        <div class="page-banner page-banner--navy">
           <div class="page-banner__content">
-            <span class="demo-pill demo-pill--amber">Demo Alert</span>
+            <span id="alerts-banner-status" class="status-badge status-badge--unavailable" data-i18n="status.unavailable">DATA UNAVAILABLE</span>
             <div>
               <h1 id="alerts-heading" class="page-title" data-i18n="alerts.title">Marine Safety Alerts</h1>
               <p class="page-subtitle" data-i18n="alerts.subtitle">
-                Demonstration safety status and example warning formats.
+                Official Sri Lanka Department of Meteorology advisories and sample warning format reference.
               </p>
             </div>
           </div>
-          <span class="demo-badge-strong">Demo Alert</span>
         </div>
 
-        <div id="alerts-active-status" class="alert-status-box"></div>
+        <div id="alerts-active-status" class="alerts-live-wrap"></div>
 
-        <div class="section-subhead">
-          <h2 class="section-title-sm" data-i18n="alerts.examplesTitle">Example Warning Cards (Demo Only — Not Live Warnings)</h2>
+        <p class="official-disclaimer" data-i18n="common.disclaimer">
+          මෙම තොරතුරු නිල මූලාශ්‍රවලින් ලබාගන්නා දත්ත මත පදනම් වේ. මුහුදු යාමට පෙර අදාළ නිල අනතුරු ඇඟවීම් සහ නිවේදන පරීක්ෂා කරන්න.
+        </p>
+
+        <div class="section-subhead section-subhead--flex">
+          <h2 class="section-title-sm" data-i18n="alerts.examplesTitle">Example Warning Cards (DEMO DATA — Not Live Warnings)</h2>
+          <span class="status-badge status-badge--demo" data-i18n="status.demo">DEMO DATA</span>
         </div>
         <div id="alerts-examples-grid" class="alerts-grid"></div>
 
@@ -490,6 +504,9 @@
         </div>
 
         <div id="fish-forecast-grid" class="forecast-grid"></div>
+
+        <!-- Official DFAR / NARA Fishing Ground Advisory Reference -->
+        <div id="forecast-official-advisory" class="official-slot"></div>
       </div>
     </section>
 

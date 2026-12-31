@@ -11,6 +11,7 @@ const express = require('express');
 const fishingService = require('./services/fishingService');
 const weatherService = require('./services/weatherService');
 const marineService = require('./services/marineService');
+const meteoService = require('./services/meteoService');
 const demoData = require('./data/demo-data');
 
 const app = express();
@@ -45,10 +46,16 @@ app.get('/api/health', (req, res) => {
   res.json({
     ok: true,
     app: 'A to Z Fisher',
-    phase: 1,
-    mode: 'demo',
+    phase: 2,
+    liveWarningsConfigured: Boolean(process.env.METEO_API_KEY && process.env.METEO_API_KEY.trim()),
     timestamp: new Date().toISOString()
   });
+});
+
+app.get('/api/live/warnings', async (req, res) => {
+  const { lang } = req.query;
+  const result = await meteoService.getLiveWarnings(lang);
+  res.json(result);
 });
 
 app.get('/api/overview', async (req, res, next) => {
