@@ -1,0 +1,25 @@
+{
+  "name": "a-to-z-fisher",
+  "version": "1.0.0",
+  "description": "A to Z Fisher — Sri Lankan Smart Marine Information Platform for Fishermen (Phase 1 Demo)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "sri-lanka",
+    "fishermen",
+    "marine",
+    "fishing-map",
+    "leaflet",
+    "pwa"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}

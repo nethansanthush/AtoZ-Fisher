@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0a3d62" />
+  <meta name="description" content="A to Z Fisher — Smart Marine Information Platform for Sri Lankan Fishermen (Phase 1 Demo)." />
+  <title>A to Z Fisher — Smart Marine Information Platform</title>
+
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="/icons/icon.svg" />
+  <link rel="apple-touch-icon" href="/icons/icon.svg" />
+
+  <!-- Fonts with display=swap for fast non-blocking render -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Sinhala:wght@400;500;600;700&family=Noto+Sans+Tamil:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Leaflet CSS -->
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+    crossorigin=""
+  />
+
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main-content" data-i18n="a11y.skip">Skip to main content</a>
+
+  <!-- Top Demo Banner -->
+  <div class="top-demo-strip" role="status" aria-live="polite">
+    <div class="container top-demo-strip__inner">
+      <span class="demo-pill demo-pill--amber">DEMO DATA</span>
+      <span class="top-demo-strip__text" data-i18n="common.phase1Notice">
+        Phase 1 Demo Platform — Sample data only. Not live marine telemetry.
+      </span>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header class="site-header" id="site-header">
+    <div class="container header-inner">
+      <a href="/" class="brand" data-route="home" aria-label="A to Z Fisher Home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 40 40" fill="none">
+            <rect width="40" height="40" rx="11" fill="url(#brandGrad)"/>
+            <defs>
+              <linearGradient id="brandGrad" x1="0" y1="0" x2="40" y2="40">
+                <stop offset="0%" stop-color="#0a3d62"/>
+                <stop offset="100%" stop-color="#0d9488"/>
+              </linearGradient>
+            </defs>
+            <circle cx="28" cy="12" r="4" fill="#fbbf24"/>
+            <path d="M10 23h20l-3 4H13l-3-4z" fill="#ffffff"/>
+            <path d="M19 11v11h-6.5L19 11z" fill="#7dd3fc"/>
+            <path d="M20.5 13v9H26l-5.5-9z" fill="#fde68a"/>
+            <path d="M6 30c3.5-2 7-2 10.5 0s7 2 10.5 0 7-2 10.5 0" stroke="#99f6e4" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-name">A to Z Fisher</span>
+          <span class="brand-tagline">Find Fish • Plan Safe • Fish Smart</span>
+        </span>
+      </a>
+
+      <!-- Desktop Navigation -->
+      <nav class="desktop-nav" aria-label="Main navigation">
+        <a href="/" class="nav-link is-active" data-route="home" data-i18n="nav.home">Home</a>
+        <a href="/fishing-map" class="nav-link" data-route="fishing-map" data-i18n="nav.map">Fishing Map</a>
+        <a href="/sea-conditions" class="nav-link" data-route="sea-conditions" data-i18n="nav.sea">Sea Conditions</a>
+        <a href="/weather" class="nav-link" data-route="weather" data-i18n="nav.weather">Weather</a>
+        <a href="/fish-forecast" class="nav-link" data-route="fish-forecast" data-i18n="nav.forecast">Fish Forecast</a>
+        <a href="/safety-alerts" class="nav-link" data-route="safety-alerts" data-i18n="nav.alerts">Alerts</a>
+        <a href="/about" class="nav-link" data-route="about" data-i18n="nav.about">About</a>
+      </nav>
+
+      <!-- Language Switcher -->
+      <div class="lang-switcher" role="group" aria-label="Language selector">
+        <button type="button" class="lang-btn is-active" data-lang="si" aria-pressed="true">සිංහල</button>
+        <span class="lang-sep" aria-hidden="true">|</span>
+        <button type="button" class="lang-btn" data-lang="ta" aria-pressed="false">தமிழ்</button>
+        <span class="lang-sep" aria-hidden="true">|</span>
+        <button type="button" class="lang-btn" data-lang="en" aria-pressed="false">English</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main id="main-content" class="main-content">
+
+    <!-- ==================== 1. HOME PAGE ==================== -->
+    <section id="page-home" class="page-view is-active" data-page="home" aria-labelledby="hero-title">
+      <!-- Hero Section -->
+      <div class="hero">
+        <div class="hero-ocean-bg" aria-hidden="true">
+          <img
+            src="/images/hero-ocean.jpg"
+            alt=""
+            class="hero-bg-photo"
+            fetchpriority="high"
+            decoding="async"
+          />
+          <div class="hero-photo-overlay"></div>
+          <svg class="hero-waves-svg" viewBox="0 0 1440 220" preserveAspectRatio="none">
+            <path class="wave-layer wave-layer--0" d="M0,118 C280,74 560,172 840,122 C1080,82 1280,152 1440,120 L1440,220 L0,220 Z"/>
+            <path class="wave-layer wave-layer--1" d="M0,140 C240,184 480,84 720,136 C960,188 1200,100 1440,140 L1440,220 L0,220 Z"/>
+            <path class="wave-layer wave-layer--2" d="M0,168 C300,128 600,202 900,160 C1140,126 1320,172 1440,162 L1440,220 L0,220 Z"/>
+          </svg>
+        </div>
+
+        <div class="container hero-grid hero-grid--photo">
+          <div class="hero-content reveal">
+            <div class="hero-badges">
+              <span class="demo-pill demo-pill--hero">DEMO DATA</span>
+              <span class="phase-pill" data-i18n="home.phaseBadge">Phase 1 • ශ්‍රී ලංකාව</span>
+            </div>
+
+            <div class="hero-brand-kicker">
+              <span class="hero-kicker-dot" aria-hidden="true"></span>
+              <span>Find Fish • Plan Safe • Fish Smart</span>
+            </div>
+
+            <h1 id="hero-title" class="hero-title">A to Z Fisher</h1>
+
+            <p class="hero-subtitle-primary" data-i18n="home.heroHeadline">
+              මුහුදට යන්න කලින් අද තොරතුරු බලන්න
+            </p>
+            <p class="hero-supporting-text" data-i18n="home.heroSupporting">
+              මසුන් හමුවිය හැකි ප්‍රදේශ, මුහුදු තත්ත්වය සහ ආරක්ෂක තොරතුරු එකම තැනකින්.
+            </p>
+
+            <div class="hero-actions">
+              <a href="/fishing-map" class="btn btn-primary btn-lg hero-cta-btn hero-cta-btn--primary" data-route="fishing-map">
+                <span data-i18n="home.ctaPrimary">🐟 මසුන් සිටිය හැකි ප්‍රදේශ බලන්න</span>
+              </a>
+
+              <a href="/sea-conditions" class="btn btn-secondary btn-lg hero-cta-btn" data-route="sea-conditions">
+                <span data-i18n="home.ctaSecondary">🌊 මුහුදු තත්ත්වය බලන්න</span>
+              </a>
+            </div>
+          </div>
+
+          <div class="hero-photo-caption reveal" aria-hidden="true">
+            <div class="hero-caption-pill">
+              <span class="pulse-dot" aria-hidden="true"></span>
+              <span data-i18n="home.heroCardLabel">ශ්‍රී ලංකා සමුද්‍ර තොරතුරු • DEMO</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4-Card Fisherman Priority Briefing ("අද මුහුදට යන්න කලින්") -->
+      <section class="section section--snapshot" aria-labelledby="snapshot-heading">
+        <div class="container">
+          <div class="section-head reveal">
+            <div>
+              <span class="eyebrow" data-i18n="home.snapshotEyebrow">Quick Marine Briefing • DEMO DATA</span>
+              <h2 id="snapshot-heading" class="section-title" data-i18n="home.snapshotTitle">
+                අද මුහුදට යන්න කලින්
+              </h2>
+            </div>
+            <div class="harbor-bar">
+              <label for="home-harbor-select" class="sr-only" data-i18n="home.selectHarbor">Select Harbor</label>
+              <select id="home-harbor-select" class="select-control" aria-label="Select coastal area">
+                <option value="galle">Galle</option>
+                <option value="matara">Matara</option>
+                <option value="tangalle">Tangalle</option>
+                <option value="hambantota">Hambantota</option>
+                <option value="colombo">Colombo</option>
+                <option value="negombo">Negombo</option>
+                <option value="trincomalee">Trincomalee</option>
+                <option value="batticaloa">Batticaloa</option>
+                <option value="jaffna">Jaffna</option>
+              </select>
+              <button type="button" id="home-locate-btn" class="btn btn-outline btn-sm">
+                <span data-i18n="home.locateBtn">📍 මගේ ස්ථානය</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 4 Priority Fisherman Briefing Cards -->
+          <div class="briefing-grid briefing-grid--4" id="home-briefing-grid">
+            <!-- Populated dynamically from service layer -->
+          </div>
+        </div>
+      </section>
+
+      <!-- Quick Access Modules Section -->
+      <section class="section section--alt" aria-labelledby="modules-heading">
+        <div class="container">
+          <div class="section-head reveal">
+            <div>
+              <span class="eyebrow" data-i18n="home.modulesEyebrow">Platform Sections</span>
+              <h2 id="modules-heading" class="section-title" data-i18n="home.modulesTitle">
+                සියලුම සමුද්‍ර සේවා එකම තැනකින්
+              </h2>
+            </div>
+          </div>
+
+          <div class="module-grid">
+            <a href="/fishing-map" class="module-card reveal" data-route="fishing-map">
+              <div class="module-card__icon module-card__icon--green">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s7-5.3 7-11a7 7 0 1 0-14 0c0 5.7 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+              </div>
+              <div class="module-card__body">
+                <span class="demo-pill demo-pill--sm">DEMO</span>
+                <h3 data-i18n="nav.map">Fishing Map</h3>
+                <p data-i18n="home.cardMapDesc">9 Sri Lankan coastal zones with sample fishing potential markers.</p>
+              </div>
+            </a>
+
+            <a href="/sea-conditions" class="module-card reveal" data-route="sea-conditions">
+              <div class="module-card__icon module-card__icon--blue">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12c2.5-2.5 5-2.5 7.5 0s5 2.5 7.5 0 5-2.5 7.5 0"/><path d="M2 17c2.5-2.5 5-2.5 7.5 0s5 2.5 7.5 0 5-2.5 7.5 0"/></svg>
+              </div>
+              <div class="module-card__body">
+                <span class="demo-pill demo-pill--sm">DEMO</span>
+                <h3 data-i18n="nav.sea">Sea Conditions</h3>
+                <p data-i18n="home.cardSeaDesc">Wave height, wind speed, sea temperature, and visibility cards.</p>
+              </div>
+            </a>
+
+            <a href="/weather" class="module-card reveal" data-route="weather">
+              <div class="module-card__icon module-card__icon--amber">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg>
+              </div>
+              <div class="module-card__body">
+                <span class="demo-pill demo-pill--sm">DEMO</span>
+                <h3 data-i18n="nav.weather">Weather</h3>
+                <p data-i18n="home.cardWeatherDesc">Temperature, wind, rain probability, clouds, sunrise & sunset.</p>
+              </div>
+            </a>
+
+            <a href="/safety-alerts" class="module-card reveal" data-route="safety-alerts">
+              <div class="module-card__icon module-card__icon--teal">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l8 4v6c0 5.5-3.5 9.7-8 11-4.5-1.3-8-5.5-8-11V6l8-4z"/><path d="M9 12l2 2 4-4"/></svg>
+              </div>
+              <div class="module-card__body">
+                <span class="demo-pill demo-pill--sm">DEMO</span>
+                <h3 data-i18n="nav.alerts">Alerts</h3>
+                <p data-i18n="home.cardAlertsDesc">Current demo warning status and sample marine hazard formats.</p>
+              </div>
+            </a>
+
+            <a href="/fish-forecast" class="module-card reveal" data-route="fish-forecast">
+              <div class="module-card__icon module-card__icon--navy">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s4-6 11-6c4 0 7 3 9 6-2 3-5 6-9 6-7 0-11-6-11-6z"/><circle cx="16.5" cy="10.5" r="1"/></svg>
+              </div>
+              <div class="module-card__body">
+                <span class="demo-pill demo-pill--sm">DEMO</span>
+                <h3 data-i18n="nav.forecast">Fish Forecast</h3>
+                <p data-i18n="home.cardForecastDesc">Demo potential for Yellowfin Tuna, Skipjack, Mackerel & Sardines.</p>
+              </div>
+            </a>
+
+            <a href="/about" class="module-card reveal" data-route="about">
+              <div class="module-card__icon module-card__icon--slate">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4m0-4h.01"/></svg>
+              </div>
+              <div class="module-card__body">
+                <span class="demo-pill demo-pill--sm">PHASE 1</span>
+                <h3 data-i18n="nav.about">About</h3>
+                <p data-i18n="home.cardAboutDesc">Learn about Phase 1 Demo transparency & future live API integration.</p>
+              </div>
+            </a>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <!-- ==================== 2. FISHING MAP PAGE ==================== -->
+    <section id="page-fishing-map" class="page-view" data-page="fishing-map" aria-labelledby="map-heading" hidden>
+      <div class="container section">
+        <div class="page-banner page-banner--demo">
+          <div class="page-banner__content">
+            <span class="demo-pill demo-pill--amber">DEMO DATA</span>
+            <div>
+              <h1 id="map-heading" class="page-title" data-i18n="map.title">Sri Lanka Demo Fishing Map</h1>
+              <p class="page-subtitle" data-i18n="map.demoWarning">
+                Demo Fishing Zone – Not Live Data
+              </p>
+            </div>
+          </div>
+          <span class="demo-badge-strong">Demo Fishing Zone – Not Live Data</span>
+        </div>
+
+        <!-- Map Controls Bar -->
+        <div class="map-toolbar">
+          <div class="map-toolbar__actions">
+            <button type="button" id="btn-user-location" class="btn btn-primary btn-sm">
+              <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="12" cy="12" r="3"/><path d="M12 2v4m0 12v4M2 12h4m12 0h4"/>
+              </svg>
+              <span data-i18n="map.myLocation">My Location</span>
+            </button>
+            <button type="button" id="btn-srilanka-view" class="btn btn-outline btn-sm">
+              <span data-i18n="map.sriLankaView">Sri Lanka View</span>
+            </button>
+          </div>
+
+          <div class="map-filters" role="group" aria-label="Filter fishing zones">
+            <button type="button" class="filter-chip is-active" data-potential="all" data-i18n="map.filterAll">All</button>
+            <button type="button" class="filter-chip" data-potential="high">
+              <span class="legend-dot legend-dot--green" aria-hidden="true"></span>
+              <span data-i18n="map.legendHigh">High Potential</span>
+            </button>
+            <button type="button" class="filter-chip" data-potential="medium">
+              <span class="legend-dot legend-dot--yellow" aria-hidden="true"></span>
+              <span data-i18n="map.legendMedium">Medium Potential</span>
+            </button>
+            <button type="button" class="filter-chip" data-potential="normal">
+              <span class="legend-dot legend-dot--blue" aria-hidden="true"></span>
+              <span data-i18n="map.legendNormal">Normal</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="map-location-status" class="inline-feedback" role="status" aria-live="polite" hidden></div>
+
+        <!-- Map & Legend -->
+        <div class="map-shell">
+          <div id="fishing-map-canvas" class="map-canvas" role="region" aria-label="Interactive Sri Lanka Demo Fishing Map"></div>
+
+          <div class="map-legend" aria-label="Fishing zone legend">
+            <span class="legend-title" data-i18n="map.legendTitle">Legend (Demo):</span>
+            <span class="legend-item"><span class="legend-dot legend-dot--green"></span> <span data-i18n="map.legendHigh">High Potential</span></span>
+            <span class="legend-item"><span class="legend-dot legend-dot--yellow"></span> <span data-i18n="map.legendMedium">Medium Potential</span></span>
+            <span class="legend-item"><span class="legend-dot legend-dot--blue"></span> <span data-i18n="map.legendNormal">Normal</span></span>
+            <span class="legend-note">Demo Fishing Zone – Not Live Data</span>
+          </div>
+        </div>
+
+        <!-- Marine Information Cards Below the Map -->
+        <div class="section-subhead section-subhead--flex">
+          <h2 class="section-title-sm" data-i18n="map.marineBelowTitle">Today's Marine Snapshot (DEMO DATA)</h2>
+          <span class="demo-pill demo-pill--sm">DEMO DATA</span>
+        </div>
+        <div id="map-marine-overview" class="map-marine-grid"></div>
+
+        <!-- Sample Zone Cards List -->
+        <div class="section-subhead">
+          <h2 class="section-title-sm" data-i18n="map.zonesListTitle">Sample Coastal &amp; Offshore Zones</h2>
+        </div>
+        <div id="map-zones-grid" class="zones-grid"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. SEA CONDITIONS PAGE ==================== -->
+    <section id="page-sea-conditions" class="page-view" data-page="sea-conditions" aria-labelledby="sea-heading" hidden>
+      <div class="container section">
+        <div class="page-banner page-banner--demo">
+          <div class="page-banner__content">
+            <span class="demo-pill demo-pill--amber">DEMO DATA</span>
+            <div>
+              <h1 id="sea-heading" class="page-title" data-i18n="sea.title">Sea Conditions</h1>
+              <p class="page-subtitle" data-i18n="sea.subtitle">
+                Sample marine condition indicators for Sri Lankan coastal waters.
+              </p>
+            </div>
+          </div>
+          <span class="demo-badge-strong" data-i18n="common.demoBadge">DEMO DATA</span>
+        </div>
+
+        <div id="sea-conditions-cards" class="metrics-grid"></div>
+
+        <div class="section-subhead">
+          <h2 class="section-title-sm" data-i18n="sea.stationsTitle">Regional Harbor Conditions (Demo)</h2>
+        </div>
+        <div id="sea-stations-grid" class="stations-grid"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. WEATHER PAGE ==================== -->
+    <section id="page-weather" class="page-view" data-page="weather" aria-labelledby="weather-heading" hidden>
+      <div class="container section">
+        <div class="page-banner page-banner--demo">
+          <div class="page-banner__content">
+            <span class="demo-pill demo-pill--amber">Demo Weather Data</span>
+            <div>
+              <h1 id="weather-heading" class="page-title" data-i18n="weather.title">Marine Weather</h1>
+              <p class="page-subtitle" data-i18n="weather.subtitle">
+                Sample weather overview for Sri Lankan fishing coasts.
+              </p>
+            </div>
+          </div>
+          <span class="demo-badge-strong">Demo Weather Data</span>
+        </div>
+
+        <div id="weather-cards-grid" class="metrics-grid"></div>
+
+        <div class="section-subhead">
+          <h2 class="section-title-sm" data-i18n="weather.hourlyTitle">Hourly Outlook (Demo Weather Data)</h2>
+        </div>
+        <div id="weather-hourly-grid" class="hourly-grid"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 5. SAFETY ALERTS PAGE ==================== -->
+    <section id="page-safety-alerts" class="page-view" data-page="safety-alerts" aria-labelledby="alerts-heading" hidden>
+      <div class="container section">
+        <div class="page-banner page-banner--demo">
+          <div class="page-banner__content">
+            <span class="demo-pill demo-pill--amber">Demo Alert</span>
+            <div>
+              <h1 id="alerts-heading" class="page-title" data-i18n="alerts.title">Marine Safety Alerts</h1>
+              <p class="page-subtitle" data-i18n="alerts.subtitle">
+                Demonstration safety status and example warning formats.
+              </p>
+            </div>
+          </div>
+          <span class="demo-badge-strong">Demo Alert</span>
+        </div>
+
+        <div id="alerts-active-status" class="alert-status-box"></div>
+
+        <div class="section-subhead">
+          <h2 class="section-title-sm" data-i18n="alerts.examplesTitle">Example Warning Cards (Demo Only — Not Live Warnings)</h2>
+        </div>
+        <div id="alerts-examples-grid" class="alerts-grid"></div>
+
+        <div class="safety-checklist-card">
+          <h3 data-i18n="alerts.checklistTitle">Pre-Departure Fisherman Safety Checklist</h3>
+          <ul id="safety-checklist-items" class="checklist"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 6. FISH FORECAST PAGE ==================== -->
+    <section id="page-fish-forecast" class="page-view" data-page="fish-forecast" aria-labelledby="forecast-heading" hidden>
+      <div class="container section">
+        <div class="page-banner page-banner--demo">
+          <div class="page-banner__content">
+            <span class="demo-pill demo-pill--amber">Demo Forecast</span>
+            <div>
+              <h1 id="forecast-heading" class="page-title" data-i18n="forecast.title">Fish Forecast</h1>
+              <p class="page-subtitle" id="forecast-explanation" data-i18n="forecast.explanation">
+                This is demonstration data. Real fishing forecasts will be connected to verified marine data sources in a future phase.
+              </p>
+            </div>
+          </div>
+          <span class="demo-badge-strong">Demo Forecast</span>
+        </div>
+
+        <div id="fish-forecast-grid" class="forecast-grid"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 7. ABOUT PAGE ==================== -->
+    <section id="page-about" class="page-view" data-page="about" aria-labelledby="about-heading" hidden>
+      <div class="container section">
+        <div class="page-banner page-banner--navy">
+          <div class="page-banner__content">
+            <span class="demo-pill demo-pill--hero">PHASE 1 DEMO</span>
+            <div>
+              <h1 id="about-heading" class="page-title" data-i18n="about.title">About A to Z Fisher</h1>
+              <p class="page-subtitle" data-i18n="about.subtitle">
+                Built for Sri Lankan fishermen — simple, fast, mobile-first marine information.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="about-grid">
+          <article class="info-card">
+            <h2 data-i18n="about.missionTitle">Our Purpose</h2>
+            <p data-i18n="about.missionText">
+              A to Z Fisher helps Sri Lankan coastal and multi-day fishermen check fishing zone insights, wave & wind conditions, marine weather, safety advisories, and fish availability in Sinhala, Tamil, and English.
+            </p>
+          </article>
+
+          <article class="info-card">
+            <h2 data-i18n="about.phase1Title">Phase 1 Demo Transparency</h2>
+            <p data-i18n="about.phase1Text">
+              Currently all map zones, sea readings, weather, alerts, and fish forecasts are clearly labelled DEMO/SAMPLE data. We never claim sample data is live telemetry.
+            </p>
+          </article>
+
+          <article class="info-card">
+            <h2 data-i18n="about.phase2Title">Future Live API Architecture</h2>
+            <p data-i18n="about.phase2Text">
+              Backend services (fishingService, weatherService, marineService) are separated from the UI so verified meteorology, oceanography, and satellite APIs can be connected securely in Phase 2 using server environment variables.
+            </p>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <div class="footer-title-row">
+          <span class="footer-logo">A to Z Fisher</span>
+          <span class="demo-pill demo-pill--footer">Phase 1 Demo</span>
+        </div>
+        <p class="footer-tagline" data-i18n="footer.tagline">Smart Marine Information for Sri Lankan Fishermen</p>
+      </div>
+
+      <nav class="footer-links" aria-label="Footer navigation">
+        <a href="/" data-route="home" data-i18n="nav.home">Home</a>
+        <a href="/fishing-map" data-route="fishing-map" data-i18n="nav.map">Fishing Map</a>
+        <a href="/safety-alerts" data-route="safety-alerts" data-i18n="footer.safety">Safety</a>
+        <a href="/about" data-route="about" data-i18n="nav.about">About</a>
+      </nav>
+
+      <div class="footer-social" aria-label="Social media">
+        <a href="#facebook" class="social-link" aria-label="Facebook (A to Z Fisher)" data-social="facebook">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 21v-8.2h2.8l.4-3.2h-3.2V7.5c0-.9.3-1.6 1.6-1.6h1.7V3c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.4H7.3v3.2h2.8V21h3.4z"/></svg>
+        </a>
+        <a href="#youtube" class="social-link" aria-label="YouTube (A to Z Fisher)" data-social="youtube">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.6 7.2a2.7 2.7 0 0 0-1.9-1.9C18 4.8 12 4.8 12 4.8s-6 0-7.7.5a2.7 2.7 0 0 0-1.9 1.9C2 8.9 2 12 2 12s0 3.1.4 4.8a2.7 2.7 0 0 0 1.9 1.9c1.7.5 7.7.5 7.7.5s6 0 7.7-.5a2.7 2.7 0 0 0 1.9-1.9c.4-1.7.4-4.8.4-4.8s0-3.1-.4-4.8zM10 15V9l5.2 3L10 15z"/></svg>
+        </a>
+        <a href="#whatsapp" class="social-link" aria-label="WhatsApp (A to Z Fisher)" data-social="whatsapp">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.6 14.1c-.2.7-1.4 1.3-1.9 1.4-.5.1-1.1.1-1.8-.1a14 14 0 0 1-5.6-3.9 10.6 10.6 0 0 1-2.2-3.7c-.2-.6 0-1.2.4-1.6l.9-.8c.2-.2.5-.2.7.2l.8 1.9c.1.3.1.5 0 .7l-.5.7c-.1.2-.2.4 0 .6.6 1.1 1.5 2 2.6 2.6.2.1.4.1.6-.1l.8-.7c.2-.2.4-.2.7-.1l1.8.8c.3.1.4.4.4.7z"/></svg>
+        </a>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <p data-i18n="footer.copy">© 2026 A to Z Fisher • Phase 1 Demo</p>
+    </div>
+  </footer>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="mobile-bottom-nav" aria-label="Mobile navigation">
+    <a href="/" class="bottom-nav-btn is-active" data-route="home">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"/></svg>
+      <span data-i18n="mobileNav.home">Home</span>
+    </a>
+    <a href="/fishing-map" class="bottom-nav-btn" data-route="fishing-map">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s7-5.3 7-11a7 7 0 1 0-14 0c0 5.7 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
+      <span data-i18n="mobileNav.map">Map</span>
+    </a>
+    <a href="/fish-forecast" class="bottom-nav-btn" data-route="fish-forecast">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s4-6 11-6c4 0 7 3 9 6-2 3-5 6-9 6-7 0-11-6-11-6z"/><circle cx="16.5" cy="10.5" r="1"/></svg>
+      <span data-i18n="mobileNav.fish">Fish</span>
+    </a>
+    <a href="/safety-alerts" class="bottom-nav-btn" data-route="safety-alerts">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2l8 4v6c0 5.5-3.5 9.7-8 11-4.5-1.3-8-5.5-8-11V6l8-4z"/><path d="M12 8v4m0 4h.01"/></svg>
+      <span data-i18n="mobileNav.alerts">Alerts</span>
+    </a>
+    <button type="button" id="mobile-more-btn" class="bottom-nav-btn" aria-expanded="false" aria-controls="mobile-more-drawer">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="5" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="12" cy="19" r="1.5"/></svg>
+      <span data-i18n="mobileNav.more">More</span>
+    </button>
+  </nav>
+
+  <!-- Mobile More Drawer -->
+  <div id="mobile-more-backdrop" class="drawer-backdrop" hidden></div>
+  <div id="mobile-more-drawer" class="more-drawer" role="dialog" aria-modal="true" aria-labelledby="more-drawer-title" hidden>
+    <div class="more-drawer__header">
+      <h2 id="more-drawer-title" data-i18n="mobileNav.moreTitle">More Marine Tools</h2>
+      <button type="button" id="mobile-more-close" class="icon-close-btn" aria-label="Close menu">&times;</button>
+    </div>
+    <div class="more-drawer__links">
+      <a href="/sea-conditions" class="drawer-link" data-route="sea-conditions" data-i18n="nav.sea">Sea Conditions</a>
+      <a href="/weather" class="drawer-link" data-route="weather" data-i18n="nav.weather">Weather</a>
+      <a href="/about" class="drawer-link" data-route="about" data-i18n="nav.about">About</a>
+    </div>
+    <div class="more-drawer__langs">
+      <span class="drawer-label" data-i18n="mobileNav.languageLabel">Language</span>
+      <div class="lang-switcher lang-switcher--drawer">
+        <button type="button" class="lang-btn is-active" data-lang="si">සිංහල</button>
+        <button type="button" class="lang-btn" data-lang="ta">தமிழ்</button>
+        <button type="button" class="lang-btn" data-lang="en">English</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Leaflet JS -->
+  <script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+    crossorigin=""
+  ></script>
+
+  <!-- Central Demo Data (offline fallback) + Service Layer + App Modules -->
+  <script src="/data/demo-data.js"></script>
+  <script src="/js/i18n.js"></script>
+  <script src="/js/services/fishingService.js"></script>
+  <script src="/js/services/weatherService.js"></script>
+  <script src="/js/services/marineService.js"></script>
+  <script src="/js/map.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>

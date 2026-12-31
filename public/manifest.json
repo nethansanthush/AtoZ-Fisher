@@ -1,0 +1,20 @@
+{
+  "name": "A to Z Fisher — Smart Marine Information",
+  "short_name": "A to Z Fisher",
+  "description": "Smart Marine Information Platform for Sri Lankan Fishermen (Phase 1 Demo).",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#061a2e",
+  "theme_color": "#0a3d62",
+  "lang": "si",
+  "icons": [
+    {
+      "src": "/icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
