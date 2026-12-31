@@ -8,8 +8,9 @@
   <title>A to Z Fisher — Smart Marine Information Platform</title>
 
   <link rel="manifest" href="/manifest.json" />
-  <link rel="icon" type="image/svg+xml" href="/icons/icon.svg" />
-  <link rel="apple-touch-icon" href="/icons/icon.svg" />
+  <link rel="icon" type="image/png" sizes="64x64" href="/icons/favicon-64.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="/icons/icon-192.png" />
 
   <!-- Fonts with display=swap for fast non-blocking render -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -43,21 +44,14 @@
   <header class="site-header" id="site-header">
     <div class="container header-inner">
       <a href="/" class="brand" data-route="home" aria-label="A to Z Fisher Home">
-        <span class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 40 40" fill="none">
-            <rect width="40" height="40" rx="11" fill="url(#brandGrad)"/>
-            <defs>
-              <linearGradient id="brandGrad" x1="0" y1="0" x2="40" y2="40">
-                <stop offset="0%" stop-color="#0a3d62"/>
-                <stop offset="100%" stop-color="#0d9488"/>
-              </linearGradient>
-            </defs>
-            <circle cx="28" cy="12" r="4" fill="#fbbf24"/>
-            <path d="M10 23h20l-3 4H13l-3-4z" fill="#ffffff"/>
-            <path d="M19 11v11h-6.5L19 11z" fill="#7dd3fc"/>
-            <path d="M20.5 13v9H26l-5.5-9z" fill="#fde68a"/>
-            <path d="M6 30c3.5-2 7-2 10.5 0s7 2 10.5 0 7-2 10.5 0" stroke="#99f6e4" stroke-width="2.2" stroke-linecap="round"/>
-          </svg>
+        <span class="brand-mark">
+          <img
+            src="/images/atoz-fisher-logo.jpg"
+            alt="AtoZ-Fisher Logo"
+            class="brand-logo-img"
+            width="42"
+            height="42"
+          />
         </span>
         <span class="brand-text">
           <span class="brand-name">A to Z Fisher</span>
@@ -268,6 +262,58 @@
           </div>
         </div>
       </section>
+
+      <!-- Official Owner & Contact Information Section -->
+      <section class="section section--contact" aria-labelledby="home-contact-heading">
+        <div class="container">
+          <div class="owner-contact-card reveal">
+            <div class="owner-contact-card__brand">
+              <img
+                src="/images/atoz-fisher-logo.jpg"
+                alt="AtoZ-Fisher Official Logo"
+                class="owner-logo-img"
+                width="76"
+                height="76"
+                loading="lazy"
+              />
+              <div>
+                <span class="eyebrow" data-i18n="contact.eyebrow">Official Contact Information</span>
+                <h2 id="home-contact-heading" class="section-title-sm" data-i18n="contact.title">
+                  Owner &amp; Contact Information
+                </h2>
+              </div>
+            </div>
+
+            <div class="owner-contact-grid">
+              <div class="contact-item">
+                <span class="contact-item__label" data-i18n="contact.ownerLabel">Owner</span>
+                <span class="contact-item__value">D.M.J. Nilanpriya Dissanayaka</span>
+              </div>
+              <div class="contact-item">
+                <span class="contact-item__label" data-i18n="contact.phoneLabel">Phone</span>
+                <a href="tel:+94775554515" class="contact-link">
+                  <span aria-hidden="true">📞</span>
+                  <span>077 555 4515</span>
+                </a>
+              </div>
+              <div class="contact-item">
+                <span class="contact-item__label" data-i18n="contact.emailLabel">Email</span>
+                <a href="mailto:atozgroup.lk@gmail.com" class="contact-link">
+                  <span aria-hidden="true">✉️</span>
+                  <span>atozgroup.lk@gmail.com</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Information Sources & References Section -->
+      <section class="section section--sources" aria-labelledby="home-sources-heading">
+        <div class="container">
+          <div id="home-sources-slot" class="reveal"></div>
+        </div>
+      </section>
     </section>
 
     <!-- ==================== 2. FISHING MAP PAGE ==================== -->
@@ -451,13 +497,22 @@
     <section id="page-about" class="page-view" data-page="about" aria-labelledby="about-heading" hidden>
       <div class="container section">
         <div class="page-banner page-banner--navy">
-          <div class="page-banner__content">
-            <span class="demo-pill demo-pill--hero">PHASE 1 DEMO</span>
-            <div>
-              <h1 id="about-heading" class="page-title" data-i18n="about.title">About A to Z Fisher</h1>
-              <p class="page-subtitle" data-i18n="about.subtitle">
-                Built for Sri Lankan fishermen — simple, fast, mobile-first marine information.
-              </p>
+          <div class="page-banner__brand-row">
+            <img
+              src="/images/atoz-fisher-logo.jpg"
+              alt="AtoZ-Fisher Official Logo"
+              class="about-logo-img"
+              width="72"
+              height="72"
+            />
+            <div class="page-banner__content">
+              <span class="demo-pill demo-pill--hero">PHASE 1 DEMO</span>
+              <div>
+                <h1 id="about-heading" class="page-title" data-i18n="about.title">About A to Z Fisher</h1>
+                <p class="page-subtitle" data-i18n="about.subtitle">
+                  Built for Sri Lankan fishermen — simple, fast, mobile-first marine information.
+                </p>
+              </div>
             </div>
           </div>
         </div>
@@ -484,6 +539,48 @@
             </p>
           </article>
         </div>
+
+        <!-- Owner & Contact Card inside About Section -->
+        <div class="owner-contact-card owner-contact-card--spaced">
+          <div class="owner-contact-card__brand">
+            <img
+              src="/images/atoz-fisher-logo.jpg"
+              alt="AtoZ-Fisher Official Logo"
+              class="owner-logo-img"
+              width="76"
+              height="76"
+              loading="lazy"
+            />
+            <div>
+              <span class="eyebrow" data-i18n="contact.eyebrow">Official Contact Information</span>
+              <h2 class="section-title-sm" data-i18n="contact.title">Owner &amp; Contact Information</h2>
+            </div>
+          </div>
+
+          <div class="owner-contact-grid">
+            <div class="contact-item">
+              <span class="contact-item__label" data-i18n="contact.ownerLabel">Owner</span>
+              <span class="contact-item__value">D.M.J. Nilanpriya Dissanayaka</span>
+            </div>
+            <div class="contact-item">
+              <span class="contact-item__label" data-i18n="contact.phoneLabel">Phone</span>
+              <a href="tel:+94775554515" class="contact-link">
+                <span aria-hidden="true">📞</span>
+                <span>077 555 4515</span>
+              </a>
+            </div>
+            <div class="contact-item">
+              <span class="contact-item__label" data-i18n="contact.emailLabel">Email</span>
+              <a href="mailto:atozgroup.lk@gmail.com" class="contact-link">
+                <span aria-hidden="true">✉️</span>
+                <span>atozgroup.lk@gmail.com</span>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Information Sources & References inside About Section -->
+        <div id="about-sources-slot" class="sources-slot--spaced"></div>
       </div>
     </section>
   </main>
@@ -492,11 +589,30 @@
   <footer class="site-footer">
     <div class="container footer-inner">
       <div class="footer-brand">
-        <div class="footer-title-row">
-          <span class="footer-logo">A to Z Fisher</span>
-          <span class="demo-pill demo-pill--footer">Phase 1 Demo</span>
+        <div class="footer-brand-lockup">
+          <img
+            src="/images/atoz-fisher-logo.jpg"
+            alt="AtoZ-Fisher Logo"
+            class="footer-logo-img"
+            width="48"
+            height="48"
+            loading="lazy"
+          />
+          <div>
+            <div class="footer-title-row">
+              <span class="footer-logo">A to Z Fisher</span>
+              <span class="demo-pill demo-pill--footer">Phase 1 Demo</span>
+            </div>
+            <p class="footer-tagline" data-i18n="footer.tagline">Smart Marine Information for Sri Lankan Fishermen</p>
+          </div>
         </div>
-        <p class="footer-tagline" data-i18n="footer.tagline">Smart Marine Information for Sri Lankan Fishermen</p>
+        <div class="footer-owner">
+          <span><strong data-i18n="contact.ownerLabel">Owner</strong>: D.M.J. Nilanpriya Dissanayaka</span>
+          <span class="footer-owner__sep" aria-hidden="true">•</span>
+          <a href="tel:+94775554515" class="footer-contact-link">077 555 4515</a>
+          <span class="footer-owner__sep" aria-hidden="true">•</span>
+          <a href="mailto:atozgroup.lk@gmail.com" class="footer-contact-link">atozgroup.lk@gmail.com</a>
+        </div>
       </div>
 
       <nav class="footer-links" aria-label="Footer navigation">
@@ -506,15 +622,17 @@
         <a href="/about" data-route="about" data-i18n="nav.about">About</a>
       </nav>
 
-      <div class="footer-social" aria-label="Social media">
-        <a href="#facebook" class="social-link" aria-label="Facebook (A to Z Fisher)" data-social="facebook">
-          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 21v-8.2h2.8l.4-3.2h-3.2V7.5c0-.9.3-1.6 1.6-1.6h1.7V3c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.4H7.3v3.2h2.8V21h3.4z"/></svg>
-        </a>
-        <a href="#youtube" class="social-link" aria-label="YouTube (A to Z Fisher)" data-social="youtube">
-          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.6 7.2a2.7 2.7 0 0 0-1.9-1.9C18 4.8 12 4.8 12 4.8s-6 0-7.7.5a2.7 2.7 0 0 0-1.9 1.9C2 8.9 2 12 2 12s0 3.1.4 4.8a2.7 2.7 0 0 0 1.9 1.9c1.7.5 7.7.5 7.7.5s6 0 7.7-.5a2.7 2.7 0 0 0 1.9-1.9c.4-1.7.4-4.8.4-4.8s0-3.1-.4-4.8zM10 15V9l5.2 3L10 15z"/></svg>
-        </a>
-        <a href="#whatsapp" class="social-link" aria-label="WhatsApp (A to Z Fisher)" data-social="whatsapp">
+      <div class="footer-social" aria-label="WhatsApp contact">
+        <a
+          href="https://wa.me/94775554515"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="social-link social-link--whatsapp"
+          aria-label="WhatsApp (+94 77 555 4515)"
+          title="WhatsApp: +94 77 555 4515"
+        >
           <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.6 14.1c-.2.7-1.4 1.3-1.9 1.4-.5.1-1.1.1-1.8-.1a14 14 0 0 1-5.6-3.9 10.6 10.6 0 0 1-2.2-3.7c-.2-.6 0-1.2.4-1.6l.9-.8c.2-.2.5-.2.7.2l.8 1.9c.1.3.1.5 0 .7l-.5.7c-.1.2-.2.4 0 .6.6 1.1 1.5 2 2.6 2.6.2.1.4.1.6-.1l.8-.7c.2-.2.4-.2.7-.1l1.8.8c.3.1.4.4.4.7z"/></svg>
+          <span class="whatsapp-pill-text">WhatsApp</span>
         </a>
       </div>
     </div>

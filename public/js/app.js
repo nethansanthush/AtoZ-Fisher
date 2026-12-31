@@ -399,6 +399,128 @@
       .join('');
   }
 
+  const INFORMATION_SOURCES = [
+    {
+      name: 'Ministry of Fisheries, Aquatic & Ocean Resources / Department of Fisheries and Aquatic Resources (DFAR)',
+      url: 'https://www.fisheries.gov.lk/',
+      badgeType: 'official',
+      desc: {
+        si: 'ධීවර ප්‍රතිපත්ති, රෙගුලාසි, ධීවර සංඛ්‍යාලේඛන සහ නිල ධීවර තොරතුරු සඳහා.',
+        ta: 'மீன்பிடி கொள்கை, விதிமுறைகள், புள்ளிவிவரங்கள் மற்றும் அதிகாரப்பூர்வ மீன்பிடி தகவல்களுக்கு.',
+        en: 'Fisheries policy, sector regulations, fisheries statistics, and official fisheries information.'
+      }
+    },
+    {
+      name: 'National Aquatic Resources Research and Development Agency (NARA)',
+      url: 'https://www.nara.ac.lk/',
+      badgeType: 'official',
+      desc: {
+        si: 'ජලජ සම්පත් පර්යේෂණ, සාගර විද්‍යා සහ ධීවර විද්‍යාත්මක තොරතුරු සඳහා.',
+        ta: 'நீர்வாழ் வள ஆராய்ச்சி, கடல்சார் அறிவியல் மற்றும் மீன்பிடி அறிவியல் தகவல்களுக்கு.',
+        en: 'Aquatic-resource research, fisheries research, oceanography, and marine science.'
+      }
+    },
+    {
+      name: 'NARA Lanka Marine / Ocean Data',
+      url: 'https://sofdc.aquadata.nara.ac.lk/',
+      badgeType: 'reference',
+      desc: {
+        si: 'ලබාගත හැකි සාගර සහ සමුද්‍ර දත්ත කට්ටල සඳහා යොමු මූලාශ්‍රයකි.',
+        ta: 'கிடைக்கக்கூடிய கடல் மற்றும் பெருங்கடல் தரவுத்தொகுப்புகளுக்கான குறிப்பு மூலம்.',
+        en: 'Reference for available Sri Lankan marine and ocean datasets.'
+      }
+    },
+    {
+      name: 'Department of Meteorology, Sri Lanka',
+      url: 'https://meteo.gov.lk/',
+      badgeType: 'official',
+      desc: {
+        si: 'කාලගුණ නිරීක්ෂණ, පුරෝකථන සහ කාලගුණ අනතුරු ඇඟවීම් සඳහා.',
+        ta: 'வானிலை அவதானிப்புகள், முன்னறிவிப்புகள் மற்றும் வானிலை எச்சரிக்கைகளுக்கு.',
+        en: 'Weather observations, forecasts, weather warnings, and meteorological updates.'
+      }
+    },
+    {
+      name: 'Department of Meteorology – Marine Forecasts',
+      url: 'https://meteo.gov.lk/marine',
+      badgeType: 'official',
+      desc: {
+        si: 'මුහුදු පුරෝකථන, රළ, සුළං, සමුද්‍ර උපදේශන සහ ධීවර නිවේදන සඳහා.',
+        ta: 'கடல் முன்னறிவிப்பு, அலை, காற்று மற்றும் மீனவர் எச்சரிக்கை அறிக்கைகளுக்கு.',
+        en: 'Sea forecasts, swell, wave, wind, marine advisories, and fisherman bulletins.'
+      }
+    },
+    {
+      name: 'Sri Lanka Coast Guard',
+      url: 'https://coastguard.gov.lk/',
+      badgeType: 'official',
+      desc: {
+        si: 'සමුද්‍ර ආරක්ෂාව, සෙවීමේ හා ගලවා ගැනීමේ සහ මුහුදේ ආරක්ෂිත තොරතුරු සඳහා.',
+        ta: 'கடல் பாதுகாப்பு, தேடல் & மீட்பு மற்றும் கடல் பாதுகாப்பு தகவல்களுக்கு.',
+        en: 'Maritime safety, search and rescue, and safety-at-sea information.'
+      }
+    },
+    {
+      name: 'Sri Lanka Coast Guard – Maritime Safety',
+      url: 'https://coastguard.gov.lk/maritime-safety.html',
+      badgeType: 'reference',
+      desc: {
+        si: 'සමුද්‍ර ආරක්ෂාව සහ සෙවීමේ හා ගලවා ගැනීමේ තොරතුරු සඳහා යොමු මූලාශ්‍රයකි.',
+        ta: 'கடல் பாதுகாப்பு மற்றும் தேடல் & மீட்பு தகவல்களுக்கான குறிப்பு மூலம்.',
+        en: 'Reference for maritime safety and search-and-rescue information.'
+      }
+    }
+  ];
+
+  function renderInformationSources() {
+    const slots = [
+      { id: 'home-sources-slot', headingId: 'home-sources-heading' },
+      { id: 'about-sources-slot', headingId: 'about-sources-heading' }
+    ];
+
+    const i18n = global.ATOZ_I18N;
+    const extIcon = '<svg class="source-ext-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>';
+
+    slots.forEach(({ id, headingId }) => {
+      const slot = document.getElementById(id);
+      if (!slot) return;
+
+      slot.innerHTML = `
+        <div class="sources-panel">
+          <div class="sources-header">
+            <span class="eyebrow">${i18n.t('sources.eyebrow')}</span>
+            <h2 id="${headingId}" class="section-title-sm">${i18n.t('sources.title')}</h2>
+            <p class="sources-disclaimer">${i18n.t('sources.disclaimer')}</p>
+          </div>
+          <div class="sources-grid">
+            ${INFORMATION_SOURCES.map((src) => {
+              const badgeLabel = src.badgeType === 'official'
+                ? i18n.t('sources.badgeOfficial')
+                : i18n.t('sources.badgeReference');
+              const badgeClass = src.badgeType === 'official' ? 'source-badge--official' : 'source-badge--ref';
+              return `
+                <a
+                  href="${src.url}"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="source-card"
+                >
+                  <div class="source-card__top">
+                    <span class="source-badge ${badgeClass}">${badgeLabel}</span>
+                    ${extIcon}
+                  </div>
+                  <h3 class="source-card__title">${src.name}</h3>
+                  <p class="source-card__desc">${i18n.pick(src.desc)}</p>
+                  <span class="source-card__url">${i18n.t('sources.visitLabel')}</span>
+                </a>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    });
+  }
+
   function renderAllDynamicSections() {
     renderHomeBriefing();
     renderMapMarineOverview();
@@ -406,6 +528,7 @@
     renderWeather();
     renderAlerts();
     renderFishForecast();
+    renderInformationSources();
   }
 
   // ==================== Mobile More Drawer ====================
@@ -514,13 +637,6 @@
     if (moreBtn) moreBtn.addEventListener('click', openMoreDrawer);
     if (moreClose) moreClose.addEventListener('click', closeMoreDrawer);
     if (moreBackdrop) moreBackdrop.addEventListener('click', closeMoreDrawer);
-
-    // Prevent dead # hash jumps on placeholder social links
-    document.querySelectorAll('[data-social]').forEach((link) => {
-      link.addEventListener('click', (e) => {
-        e.preventDefault();
-      });
-    });
   }
 
   // ==================== Init ====================

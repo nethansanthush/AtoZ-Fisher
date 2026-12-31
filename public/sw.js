@@ -1,8 +1,11 @@
-const CACHE_NAME = 'atoz-fisher-v4';
+const CACHE_NAME = 'atoz-fisher-v6';
 const APP_SHELL = [
   '/',
   '/manifest.json',
-  '/icons/icon.svg',
+  '/icons/favicon-64.png',
+  '/icons/icon-192.png',
+  '/icons/icon-512.png',
+  '/images/atoz-fisher-logo.jpg',
   '/images/hero-ocean.jpg',
   '/css/styles.css',
   '/data/demo-data.js',
