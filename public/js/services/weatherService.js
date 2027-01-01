@@ -46,7 +46,7 @@
         isLive: false,
         lang: lang || 'si',
         reason: 'UPSTREAM_UNAVAILABLE',
-        message: 'Live official warning data is temporarily unavailable.',
+        message: 'Official warning data is temporarily unavailable.',
         lastUpdated: new Date().toISOString(),
         source: {
           name: OFFICIAL_SOURCE_NAME,

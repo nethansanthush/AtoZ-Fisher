@@ -462,14 +462,14 @@
   function renderAlerts() {
     const statusEl = document.getElementById('alerts-active-status');
     const bannerBadge = document.getElementById('alerts-banner-status');
-    const examplesEl = document.getElementById('alerts-examples-grid');
     const checklistEl = document.getElementById('safety-checklist-items');
-    if (!statusEl || !examplesEl || !checklistEl || !state.alertsData) return;
+    if (!statusEl || !checklistEl) return;
 
     const i18n = global.ATOZ_I18N;
     const live = state.liveWarningsData;
     const isLive = Boolean(live && live.status === 'LIVE_OFFICIAL_DATA');
     const sourceUrl = (live && live.source && live.source.url) || 'https://meteo.gov.lk/warnings';
+    const feedUrl = (live && live.source && live.source.feedUrl) || null;
     const sourceName = (live && live.source && live.source.name) || 'Department of Meteorology, Sri Lanka';
     const updatedStr = live ? formatTimestamp(live.lastUpdated) : formatTimestamp(new Date().toISOString());
 
@@ -487,32 +487,47 @@
               ${getStatusBadgeHtml('live')}
               <h2>${i18n.t('alerts.noActiveLive')}</h2>
             </div>
-            ${renderMetaBlock(sourceName, sourceUrl, updatedStr)}
+            ${renderMetaBlock(sourceName, feedUrl || sourceUrl, updatedStr)}
           </div>
         `;
       } else {
         statusEl.innerHTML = `
           <div class="live-warnings-list">
-            ${warnings.map((w) => `
-              <article class="live-warning-card">
-                <div class="live-warning-card__top">
-                  ${getStatusBadgeHtml('live')}
-                  <span class="live-level-pill">${escapeHtml(w.warningLabel || w.level)}</span>
-                </div>
-                <h2 class="live-warning-card__title">${escapeHtml(w.title)}</h2>
-                <p class="live-warning-card__desc">${escapeHtml(w.description)}</p>
-                <div class="live-warning-details">
-                  <div><strong>${i18n.t('alerts.levelLabel')}</strong> ${escapeHtml(w.level)}</div>
-                  ${w.issuedTime ? `<div><strong>${i18n.t('alerts.issuedLabel')}</strong> ${escapeHtml(formatTimestamp(w.issuedTime))}</div>` : ''}
-                  ${w.validFrom ? `<div><strong>${i18n.t('alerts.validFromLabel')}</strong> ${escapeHtml(formatTimestamp(w.validFrom))}</div>` : ''}
-                  ${w.validUntil ? `<div><strong>${i18n.t('alerts.validUntilLabel')}</strong> ${escapeHtml(formatTimestamp(w.validUntil))}</div>` : ''}
-                  ${w.affectedAreas && w.affectedAreas.length ? `<div><strong>${i18n.t('alerts.areasLabel')}</strong> ${escapeHtml(w.affectedAreas.join(', '))}</div>` : ''}
-                  ${w.marineInfo ? `<div><strong>${i18n.t('alerts.marineLabel')}</strong> ${escapeHtml(w.marineInfo)}</div>` : ''}
-                  ${w.recommendedAction ? `<div><strong>${i18n.t('alerts.actionLabel')}</strong> ${escapeHtml(w.recommendedAction)}</div>` : ''}
-                </div>
-                ${renderMetaBlock(sourceName, sourceUrl, updatedStr)}
-              </article>
-            `).join('')}
+            ${warnings.map((w) => {
+              const detailRows = [];
+              if (w.severity) detailRows.push(`<div><strong>${i18n.t('alerts.severityLabel')}</strong> ${escapeHtml(w.severity)}</div>`);
+              if (w.urgency) detailRows.push(`<div><strong>${i18n.t('alerts.urgencyLabel')}</strong> ${escapeHtml(w.urgency)}</div>`);
+              if (w.issuedTime) detailRows.push(`<div><strong>${i18n.t('alerts.issuedLabel')}</strong> ${escapeHtml(formatTimestamp(w.issuedTime))}</div>`);
+              if (w.effectiveTime) detailRows.push(`<div><strong>${i18n.t('alerts.effectiveLabel')}</strong> ${escapeHtml(formatTimestamp(w.effectiveTime))}</div>`);
+              if (w.expiryTime) detailRows.push(`<div><strong>${i18n.t('alerts.expiryLabel')}</strong> ${escapeHtml(formatTimestamp(w.expiryTime))}</div>`);
+              if (w.affectedAreas && w.affectedAreas.length) detailRows.push(`<div><strong>${i18n.t('alerts.areasLabel')}</strong> ${escapeHtml(w.affectedAreas.join(', '))}</div>`);
+              if (w.recommendedAction) detailRows.push(`<div><strong>${i18n.t('alerts.actionLabel')}</strong> ${escapeHtml(w.recommendedAction)}</div>`);
+
+              const alertSourceUrl = w.officialLink || feedUrl || sourceUrl;
+              const levelPill = w.severity || w.level
+                ? `<span class="live-level-pill">${escapeHtml(w.severity || w.level)}</span>`
+                : '';
+
+              return `
+                <article class="live-warning-card">
+                  <div class="live-warning-card__top">
+                    ${getStatusBadgeHtml('live')}
+                    ${levelPill}
+                  </div>
+                  ${w.title ? `<h2 class="live-warning-card__title">${escapeHtml(w.title)}</h2>` : ''}
+                  ${w.description ? `<p class="live-warning-card__desc">${escapeHtml(w.description)}</p>` : ''}
+                  ${detailRows.length ? `<div class="live-warning-details">${detailRows.join('')}</div>` : ''}
+                  ${w.officialLink ? `
+                    <div class="live-warning-actions">
+                      <a href="${escapeHtml(w.officialLink)}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">
+                        ${i18n.t('alerts.referenceLabel')} ↗
+                      </a>
+                    </div>
+                  ` : ''}
+                  ${renderMetaBlock(sourceName, alertSourceUrl, w.issuedTime ? formatTimestamp(w.issuedTime) : updatedStr)}
+                </article>
+              `;
+            }).join('')}
           </div>
         `;
       }
@@ -532,17 +547,6 @@
         </div>
       `;
     }
-
-    examplesEl.innerHTML = (state.alertsData.exampleWarnings || [])
-      .map((w) => `
-        <article class="alert-example-card alert-example-card--${w.severity}">
-          ${getStatusBadgeHtml('demo')}
-          <h3>${i18n.pick(w.title)}</h3>
-          <div class="alert-example-card__metric">${w.metric}</div>
-          <p>${i18n.pick(w.description)}</p>
-        </article>
-      `)
-      .join('');
 
     const checklistByLang = {
       si: [

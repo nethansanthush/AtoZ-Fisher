@@ -47,12 +47,15 @@ app.get('/api/health', (req, res) => {
     ok: true,
     app: 'A to Z Fisher',
     phase: 2,
-    liveWarningsConfigured: Boolean(process.env.METEO_API_KEY && process.env.METEO_API_KEY.trim()),
+    liveWarningsSource: 'Department of Meteorology CAP/RSS',
+    liveWarningsFeeds: meteoService.CAP_RSS_FEEDS,
+    liveWarningsApiKeyFallbackConfigured: Boolean(process.env.METEO_API_KEY && process.env.METEO_API_KEY.trim()),
     timestamp: new Date().toISOString()
   });
 });
 
 app.get('/api/live/warnings', async (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
   const { lang } = req.query;
   const result = await meteoService.getLiveWarnings(lang);
   res.json(result);

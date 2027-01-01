@@ -1,4 +1,4 @@
-const CACHE_NAME = 'atoz-fisher-v7';
+const CACHE_NAME = 'atoz-fisher-v8';
 const APP_SHELL = [
   '/',
   '/manifest.json',
@@ -40,6 +40,9 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   // Skip external tile/CDN requests so map tiles always stream directly
   if (url.origin !== self.location.origin) return;
+
+  // Never cache live official warning responses in Service Worker
+  if (url.pathname.startsWith('/api/live/')) return;
 
   // Network-first with offline cache fallback for local shell & APIs
   event.respondWith(
